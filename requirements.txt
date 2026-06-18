@@ -1,0 +1,9 @@
+streamlit
+cryptography
+pycryptodome
+numpy
+pandas
+matplotlib
+plotly
+scipy
+pytest

@@ -1,0 +1,133 @@
+5. Methodology
+
+The proposed system implements a secure communication framework based on hybrid encryption. The methodology consists of several stages including key generation, session key creation, encryption, secure transmission, decryption, integrity verification, and cryptographic analysis. Each stage of the system is designed to demonstrate the working of hybrid encryption while also allowing evaluation of security properties through various metrics.
+
+5.1 Key Generation using Elliptic Curve Cryptography
+
+The first step of the system involves generating cryptographic keys using Elliptic Curve Cryptography (ECC). Two communicating entities, referred to as the sender and receiver, generate their respective private and public key pairs.
+
+The sender generates a private key and computes a corresponding public key using elliptic curve operations. Similarly, the receiver generates its own private and public key pair. These public keys are exchanged between the communicating parties.
+
+Using the Elliptic Curve Diffie-Hellman (ECDH) key exchange mechanism, both parties compute a shared secret. The shared secret is derived using the sender’s private key and receiver’s public key, or vice versa.
+
+The shared secret is never transmitted over the network and forms the foundation for symmetric key generation in the hybrid encryption framework.
+
+5.2 Nonce-Based Session Key Generation
+
+To enhance security and prevent replay attacks, the proposed system generates a dynamic session key for every encryption operation. This is achieved using a randomly generated nonce and a timestamp combined with the shared secret.
+
+The session key is computed using a cryptographic hash function as follows:
+
+SessionKey = SHA256(shared_secret + nonce + timestamp)
+
+The use of a nonce ensures that even if the same plaintext message is encrypted multiple times, the resulting ciphertext will differ for each encryption instance. This property improves resistance to replay attacks and prevents attackers from identifying patterns in encrypted data.
+
+5.3 Key Derivation for Multi-Layer Encryption
+
+Once the session key is generated, a key derivation process is applied to generate multiple encryption keys. These keys are used for multi-layer symmetric encryption.
+
+The key derivation process generates three keys:
+
+K1 = SHA256(SessionKey + "round1")
+K2 = SHA256(SessionKey + "round2")
+K3 = SHA256(SessionKey + "round3")
+
+Each derived key is used in a separate encryption stage, creating a layered encryption structure that increases diffusion in the ciphertext.
+
+5.4 Multi-Layer AES Encryption
+
+The system encrypts data using the Advanced Encryption Standard (AES) algorithm. Instead of performing a single encryption operation, the proposed framework applies multiple encryption rounds using the derived keys.
+
+The encryption process is performed as follows:
+
+C1 = AES(Plaintext, K1)
+C2 = AES(C1, K2)
+C3 = AES(C2, K3)
+
+The final ciphertext produced after the third encryption stage is transmitted through the communication channel.
+
+This layered encryption approach increases the complexity of the encryption process and enhances diffusion in the resulting ciphertext.
+
+5.5 Integrity Verification using Hash Functions
+
+To ensure data integrity during transmission, the system generates a cryptographic hash of the plaintext using the SHA-256 hashing algorithm.
+
+Hash = SHA256(Plaintext)
+
+The generated hash value is transmitted along with the encrypted data. After decryption, the receiver recomputes the hash value of the decrypted data and compares it with the received hash.
+
+If both hash values match, the data is considered valid and untampered. If the hash values differ, the system identifies that the data has been modified during transmission.
+
+5.6 Secure Transmission Simulation
+
+The system includes a simulated communication environment consisting of sender, transmission channel, attacker, and receiver components.
+
+The sender encrypts the plaintext or uploaded file and sends the ciphertext through a simulated transmission channel. The channel visually represents how encrypted data travels through an insecure network.
+
+An attacker module is included to simulate interception attempts. The attacker can view the encrypted data but cannot decrypt it due to the absence of the encryption keys.
+
+The receiver receives the encrypted data and performs decryption using the derived keys and session key generation process.
+
+5.7 Decryption Process
+
+The receiver performs the reverse sequence of operations to recover the original plaintext.
+
+The receiver first regenerates the session key using the shared secret, nonce, and timestamp. The derived keys are then recomputed.
+
+The ciphertext is decrypted sequentially in reverse order:
+
+C2 = AES⁻¹(C3, K3)
+C1 = AES⁻¹(C2, K2)
+Plaintext = AES⁻¹(C1, K1)
+
+After decryption, the receiver verifies the integrity of the recovered plaintext using the previously transmitted hash value.
+
+5.8 Cryptographic Analysis and Performance Evaluation
+
+To evaluate the effectiveness of the encryption models, the system performs cryptographic analysis using several metrics.
+
+The avalanche effect is measured by modifying a small portion of the plaintext and analyzing the resulting change in ciphertext bits. Entropy analysis is used to measure the randomness of the encrypted data. Additional metrics such as encryption time, decryption time, throughput, NPCR, UACI, and correlation analysis are used to evaluate both security and performance characteristics.
+
+These metrics are visualized in an interactive dashboard that allows users to compare the baseline hybrid encryption model with the proposed enhanced hybrid encryption model.
+
+6. System Architecture
+
+The system architecture consists of multiple modules that work together to implement secure communication and cryptographic analysis.
+
+The architecture is divided into six primary components: the user interface, encryption module, key management module, transmission simulation module, attack simulation module, and analysis dashboard.
+
+6.1 User Interface Layer
+
+The user interface is implemented using Streamlit and provides an interactive environment where users can perform encryption, simulate communication, and analyze security metrics.
+
+The interface allows users to enter plaintext messages, upload files for encryption, observe encryption steps, simulate secure transmission, and visualize security metrics using graphs and charts.
+
+6.2 Key Management Module
+
+The key management module is responsible for generating cryptographic keys and managing the shared secret used for encryption.
+
+This module performs ECC key generation, shared secret computation using Elliptic Curve Diffie-Hellman, nonce generation, session key creation, and key derivation for multi-layer encryption.
+
+6.3 Encryption Module
+
+The encryption module performs symmetric encryption using the AES algorithm. It supports both text encryption and file encryption.
+
+This module implements the baseline hybrid encryption model as well as the proposed enhanced hybrid encryption model. The proposed model applies multiple encryption rounds using derived keys generated from the session key.
+
+6.4 Secure Transmission Module
+
+The secure transmission module simulates the process of sending encrypted data through a communication channel.
+
+This module visually demonstrates how encrypted data moves from the sender to the receiver through an insecure network environment. The module allows users to observe the encrypted data being transmitted while also simulating interception attempts by potential attackers.
+
+6.5 Attack Simulation Module
+
+The attack simulation module demonstrates potential attack scenarios such as brute force attempts and man-in-the-middle interception.
+
+The purpose of this module is to illustrate why encrypted data remains secure even when intercepted during transmission. The module highlights the computational complexity of breaking modern encryption systems such as AES.
+
+6.6 Cryptographic Analysis Dashboard
+
+The analysis dashboard provides visual representations of cryptographic metrics used to evaluate the encryption models.
+
+The dashboard includes graphs for avalanche effect, entropy analysis, encryption time, decryption time, throughput, NPCR, UACI, and correlation analysis. These visualizations allow users to compare the performance and security characteristics of the baseline hybrid encryption model with the proposed enhanced hybrid encryption system.
